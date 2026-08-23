@@ -1,0 +1,369 @@
+-- HA7 MM2 ULTIMATE VIP HUB (Fully Fixed Anti-Cheat Safe Fling)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+local espEnabled = true
+local noclip = false
+local aimLockEnabled = false
+local savedLocation = nil
+
+-- ScreenGui
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "HA7_VIP_HUB"
+
+-- Toggle Button
+local iconBtn = Instance.new("TextButton", gui)
+iconBtn.Size = UDim2.new(0, 60, 0, 60)
+iconBtn.Position = UDim2.new(0.02, 0, 0.4, 0)
+iconBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+iconBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+iconBtn.TextSize = 20
+iconBtn.Font = Enum.Font.SourceSansBold
+iconBtn.Text = "HA7"
+iconBtn.Active = true
+iconBtn.Draggable = true
+
+local iconUICorner = Instance.new("UICorner", iconBtn)
+iconUICorner.CornerRadius = UDim.new(1, 0)
+
+-- Lock Button
+local lockBtn = Instance.new("TextButton", gui)
+lockBtn.Size = UDim2.new(0, 70, 0, 70)
+lockBtn.Position = UDim2.new(0.8, 0, 0.5, 0)
+lockBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+lockBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+lockBtn.TextSize = 13
+lockBtn.Font = Enum.Font.SourceSansBold
+lockBtn.Text = "LOCK\nMURDER"
+lockBtn.Active = true
+lockBtn.Draggable = true
+
+local lockUICorner = Instance.new("UICorner", lockBtn)
+lockUICorner.CornerRadius = UDim.new(1, 0)
+
+-- Main Frame
+local mainFrame = Instance.new("Frame", gui)
+mainFrame.Size = UDim2.new(0, 340, 0, 440)
+mainFrame.Position = UDim2.new(0.35, 0, 0.2, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+mainFrame.Visible = false
+mainFrame.Active = true
+mainFrame.Draggable = true
+
+-- Title Bar
+local titleBar = Instance.new("TextLabel", mainFrame)
+titleBar.Size = UDim2.new(1, 0, 0, 40)
+titleBar.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+titleBar.Text = "★ HA7 VIP SYSTEM ★"
+titleBar.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleBar.TextSize = 18
+titleBar.Font = Enum.Font.SourceSansBold
+
+-- Navigation Tabs
+local navFrame = Instance.new("Frame", mainFrame)
+navFrame.Size = UDim2.new(1, 0, 0, 35)
+navFrame.Position = UDim2.new(0, 0, 0, 40)
+navFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+
+local creditsTabBtn = Instance.new("TextButton", navFrame)
+creditsTabBtn.Size = UDim2.new(0.33, 0, 1, 0)
+creditsTabBtn.Text = "حقوق HA7"
+creditsTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+creditsTabBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+creditsTabBtn.Font = Enum.Font.SourceSansBold
+creditsTabBtn.TextSize = 13
+
+local mm2TabBtn = Instance.new("TextButton", navFrame)
+mm2TabBtn.Size = UDim2.new(0.33, 0, 1, 0)
+mm2TabBtn.Position = UDim2.new(0.33, 0, 0, 0)
+mm2TabBtn.Text = "HA7 MM2"
+mm2TabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+mm2TabBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mm2TabBtn.Font = Enum.Font.SourceSansBold
+mm2TabBtn.TextSize = 13
+
+local tpTabBtn = Instance.new("TextButton", navFrame)
+tpTabBtn.Size = UDim2.new(0.34, 0, 1, 0)
+tpTabBtn.Position = UDim2.new(0.66, 0, 0, 0)
+tpTabBtn.Text = "مواقع وتنقّل"
+tpTabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpTabBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+tpTabBtn.Font = Enum.Font.SourceSansBold
+tpTabBtn.TextSize = 13
+
+-- Page 1: Credits
+local creditsPage = Instance.new("Frame", mainFrame)
+creditsPage.Size = UDim2.new(1, -20, 1, -95)
+creditsPage.Position = UDim2.new(0, 10, 0, 85)
+creditsPage.BackgroundTransparency = 1
+
+local creditsText = Instance.new("TextLabel", creditsPage)
+creditsText.Size = UDim2.new(1, 0, 1, 0)
+creditsText.BackgroundTransparency = 1
+creditsText.TextColor3 = Color3.fromRGB(255, 255, 255)
+creditsText.TextSize = 15
+creditsText.Font = Enum.Font.SourceSansBold
+creditsText.TextWrapped = true
+creditsText.Text = "👑 أهلاً بك في سكربت HA7 الفاخر 👑\n\nحقوق السكربت محفوظة بالكامل لـ:\n★ HA7 COMMUNITY ★\n\nاستمتع بالجلد يا بطل! 🚀"
+
+local function createHackBtn(parent, text, pos, callback)
+    local btn = Instance.new("TextButton", parent)
+    btn.Size = UDim2.new(0.95, 0, 0, 40)
+    btn.Position = pos
+    btn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 14
+    btn.Text = text
+    
+    local stroke = Instance.new("UIStroke", btn)
+    stroke.Color = Color3.fromRGB(80, 80, 80)
+    stroke.Thickness = 1.2
+    
+    btn.MouseButton1Click:Connect(function() callback(btn) end)
+    return btn
+end
+
+-- Pages Setup
+local mm2Page = Instance.new("ScrollingFrame", mainFrame)
+mm2Page.Size = UDim2.new(1, -20, 1, -95)
+mm2Page.Position = UDim2.new(0, 10, 0, 85)
+mm2Page.BackgroundTransparency = 1
+mm2Page.Visible = false
+mm2Page.ScrollBarThickness = 5
+mm2Page.CanvasSize = UDim2.new(0, 0, 0, 220)
+
+local tpPage = Instance.new("ScrollingFrame", mainFrame)
+tpPage.Size = UDim2.new(1, -20, 1, -95)
+tpPage.Position = UDim2.new(0, 10, 0, 85)
+tpPage.BackgroundTransparency = 1
+tpPage.Visible = false
+tpPage.ScrollBarThickness = 5
+tpPage.CanvasSize = UDim2.new(0, 0, 0, 280)
+
+local function showPage(activePage, activeBtn)
+    creditsPage.Visible = (activePage == creditsPage)
+    mm2Page.Visible = (activePage == mm2Page)
+    tpPage.Visible = (activePage == tpPage)
+    
+    creditsTabBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    mm2TabBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    tpTabBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    activeBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+end
+
+iconBtn.MouseButton1Click:Connect(function() mainFrame.Visible = not mainFrame.Visible end)
+creditsTabBtn.MouseButton1Click:Connect(function() showPage(creditsPage, creditsTabBtn) end)
+mm2TabBtn.MouseButton1Click:Connect(function() showPage(mm2Page, mm2TabBtn) end)
+tpTabBtn.MouseButton1Click:Connect(function() showPage(tpPage, tpTabBtn) end)
+
+-- O(1) Role Detector
+local function getRole(player)
+    if not player then return "Innocent" end
+    local backpack = player:FindFirstChild("Backpack")
+    local char = player.Character
+    
+    local function hasItem(container, name)
+        if not container then return false end
+        for _, item in pairs(container:GetChildren()) do
+            if item:IsA("Tool") and (item.Name == name or item:FindFirstChild("Knife") or item:FindFirstChild("Gun")) then
+                return true
+            end
+        end
+        return false
+    end
+    
+    if hasItem(backpack, "Knife") or hasItem(char, "Knife") then
+        return "Murderer"
+    elseif hasItem(backpack, "Gun") or hasItem(char, "Gun") then
+        return "Sheriff"
+    end
+    return "Innocent"
+end
+
+-- 📌 نظام التطيير الخفي الشغال 100% (Physics Bypass Fling)
+local function executeFling(targetPlayer)
+    if not targetPlayer or not targetPlayer.Character then return end
+    local targetHrp = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+    local myChar = LocalPlayer.Character
+    if not myChar or not myChar:FindFirstChild("HumanoidRootPart") or not targetHrp then return end
+
+    local myHrp = myChar.HumanoidRootPart
+    local oldCFrame = myHrp.CFrame
+    
+    -- تعطيل التصادم مؤقتاً
+    for _, v in pairs(myChar:GetChildren()) do
+        if v:IsA("BasePart") then
+            v.CanCollide = false
+        end
+    end
+
+    -- إنعاش الحركة السريعة الفائقة مع تثبيت الكاميرا
+    local vel = Instance.new("BodyVelocity")
+    vel.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+    vel.Velocity = Vector3.new(0, 0, 0)
+    vel.Parent = myHrp
+
+    local angVel = Instance.new("BodyAngularVelocity")
+    angVel.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+    angVel.AngularVelocity = Vector3.new(0, 99999, 0)
+    angVel.Parent = myHrp
+
+    local timer = 0
+    local connection
+    connection = RunService.Heartbeat:Connect(function(dt)
+        timer = timer + dt
+        if timer < 0.6 and targetHrp and targetHrp.Parent then
+            -- الالتصاق والاصطدام المباشر المسرّع
+            myHrp.CFrame = targetHrp.CFrame * CFrame.new(math.random(-1,1), 0, math.random(-1,1))
+            myHrp.Velocity = Vector3.new(9999, 9999, 9999)
+        else
+            connection:Disconnect()
+        end
+    end)
+
+    task.wait(0.65)
+    vel:Destroy()
+    angVel:Destroy()
+
+    -- إرجاعك لمكانك بأمان وإطفاء السرعة المتبقية
+    myHrp.CFrame = oldCFrame
+    myHrp.Velocity = Vector3.new(0, 0, 0)
+    myHrp.RotVelocity = Vector3.new(0, 0, 0)
+end
+
+-- PAGE 2: MM2 FUNCTIONS
+RunService.RenderStepped:Connect(function()
+    if espEnabled then
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character then
+                local highlight = player.Character:FindFirstChild("HA7_ESP") or Instance.new("Highlight", player.Character)
+                highlight.Name = "HA7_ESP"
+                local role = getRole(player)
+                
+                if role == "Murderer" then
+                    highlight.FillColor = Color3.fromRGB(255, 0, 0)
+                elseif role == "Sheriff" then
+                    highlight.FillColor = Color3.fromRGB(0, 150, 255)
+                else
+                    highlight.FillColor = Color3.fromRGB(0, 255, 100)
+                end
+            end
+        end
+    end
+end)
+
+createHackBtn(mm2Page, "ESP Roles: ON/OFF", UDim2.new(0.02, 0, 0, 5), function(btn)
+    espEnabled = not espEnabled
+    btn.Text = espEnabled and "ESP Roles: ON" or "ESP Roles: OFF"
+end)
+
+createHackBtn(mm2Page, "Murderer: Kill All (القتل الفوري)", UDim2.new(0.02, 0, 0, 55), function()
+    local char = LocalPlayer.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+    
+    local knife = char:FindFirstChildOfClass("Tool") or LocalPlayer.Backpack:FindFirstChildOfClass("Tool")
+    if knife then
+        knife.Parent = char
+        local savedCFrame = char.HumanoidRootPart.CFrame
+        
+        for _, target in pairs(Players:GetPlayers()) do
+            if target ~= LocalPlayer and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+                local targetHrp = target.Character.HumanoidRootPart
+                char.HumanoidRootPart.CFrame = targetHrp.CFrame * CFrame.new(0, 0, 1)
+                task.wait(0.05)
+                pcall(function()
+                    local handle = knife:FindFirstChild("Handle") or knife:FindFirstChild("Knife")
+                    if handle then
+                        firetouchinterest(handle, targetHrp, 0)
+                        firetouchinterest(handle, targetHrp, 1)
+                    end
+                end)
+            end
+        end
+        char.HumanoidRootPart.CFrame = savedCFrame
+    end
+end)
+
+createHackBtn(mm2Page, "تطيير القاتل (Fling Murderer)", UDim2.new(0.02, 0, 0, 105), function()
+    for _, target in pairs(Players:GetPlayers()) do
+        if target ~= LocalPlayer and getRole(target) == "Murderer" then
+            executeFling(target)
+        end
+    end
+end)
+
+createHackBtn(mm2Page, "تطيير الشريف (Fling Sheriff)", UDim2.new(0.02, 0, 0, 155), function()
+    for _, target in pairs(Players:GetPlayers()) do
+        if target ~= LocalPlayer and getRole(target) == "Sheriff" then
+            executeFling(target)
+        end
+    end
+end)
+
+-- PAGE 3: TELEPORT & MOVEMENT
+createHackBtn(tpPage, "📍 حفظ المكان الحالي", UDim2.new(0.02, 0, 0, 5), function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        savedLocation = LocalPlayer.Character.HumanoidRootPart.CFrame
+    end
+end)
+
+createHackBtn(tpPage, "🚀 الرجوع للمكان المحفوظ", UDim2.new(0.02, 0, 0, 55), function()
+    if savedLocation and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        LocalPlayer.Character.HumanoidRootPart.CFrame = savedLocation
+    end
+end)
+
+createHackBtn(tpPage, "HA7 Super Speed (WalkSpeed 50)", UDim2.new(0.02, 0, 0, 105), function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid.WalkSpeed = 50
+    end
+end)
+
+createHackBtn(tpPage, "HA7 High Jump (JumpPower 110)", UDim2.new(0.02, 0, 0, 155), function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid.JumpPower = 110
+    end
+end)
+
+createHackBtn(tpPage, "No-Clip (اختراق الجدران)", UDim2.new(0.02, 0, 0, 205), function(btn)
+    noclip = not noclip
+    btn.Text = noclip and "No-Clip: ON" or "No-Clip: OFF"
+end)
+
+-- Lock Camera Routine
+lockBtn.MouseButton1Click:Connect(function()
+    aimLockEnabled = not aimLockEnabled
+    lockBtn.BackgroundColor3 = aimLockEnabled and Color3.fromRGB(60, 60, 60) or Color3.fromRGB(20, 20, 20)
+end)
+
+RunService.RenderStepped:Connect(function()
+    if aimLockEnabled then
+        for _, target in pairs(Players:GetPlayers()) do
+            if target ~= LocalPlayer and getRole(target) == "Murderer" and target.Character then
+                local targetHrp = target.Character:FindFirstChild("HumanoidRootPart") or target.Character:FindFirstChild("UpperTorso")
+                if targetHrp then
+                    workspace.CurrentCamera.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position, targetHrp.Position)
+                    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                        LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(
+                            LocalPlayer.Character.HumanoidRootPart.Position, 
+                            Vector3.new(targetHrp.Position.X, LocalPlayer.Character.HumanoidRootPart.Position.Y, targetHrp.Position.Z)
+                        )
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Noclip Loop
+RunService.Stepped:Connect(function()
+    if noclip and LocalPlayer.Character then
+        for _, part in pairs(LocalPlayer.Character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
